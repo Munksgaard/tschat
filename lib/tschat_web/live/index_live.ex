@@ -67,6 +67,14 @@ defmodule TschatWeb.IndexLive do
                 ]}
               >
                 <div class="chat-header">
+                  <button
+                    :if={user_is_admin?(@user)}
+                    class="btn btn-link btn-xs"
+                    phx-click="delete"
+                    phx-value-dom_id={dom_id}
+                  >
+                    Delete
+                  </button>
                   {user_display_name}
                 </div>
                 <div class="chat-bubble">
@@ -108,11 +116,29 @@ defmodule TschatWeb.IndexLive do
   end
 
   def handle_event("save", message_params, socket) do
+    %{"message" => message} = message_params
+
+    params = %{
+      message: message,
+      user_display_name: socket.assigns.user.display_name,
+      id: System.unique_integer([:positive])
+    }
+
     Endpoint.broadcast(
       "room:lobby",
       "new_message",
-      Map.put(message_params, "user_display_name", socket.assigns.user.display_name)
+      params
     )
+
+    {:noreply, socket}
+  end
+
+  def handle_event("delete", message_params, socket) do
+    %{"dom_id" => dom_id} = message_params
+
+    if user_is_admin?(socket.assigns.user) do
+      Endpoint.broadcast("room:lobby", "delete_message", %{"dom_id" => dom_id})
+    end
 
     {:noreply, socket}
   end
@@ -133,10 +159,18 @@ defmodule TschatWeb.IndexLive do
   def handle_info(%{event: "new_message", payload: payload}, socket) do
     {:noreply,
      socket
-     |> stream_insert(:messages, %{
-       id: System.unique_integer(),
-       message: payload["message"],
-       user_display_name: payload["user_display_name"]
-     })}
+     |> stream_insert(:messages, payload)}
+  end
+
+  def handle_info(%{event: "delete_message", payload: payload}, socket) do
+    %{"dom_id" => dom_id} = payload
+
+    {:noreply,
+     socket
+     |> stream_delete_by_dom_id(:messages, dom_id)}
+  end
+
+  defp user_is_admin?(user) do
+    Enum.any?(user.cap["munksgaard.me/cap/tschat"] || [], & &1["admin"])
   end
 end
