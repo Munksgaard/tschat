@@ -17,7 +17,12 @@ defmodule TschatWeb.Presence do
     for {key, %{metas: [meta | metas]}} <- presences, into: %{} do
       # user can be populated here from the database here we populate
       # the name for demonstration purposes
-      {key, %{metas: [meta | metas], id: meta.id, user: %{display_name: meta.display_name}}}
+      {key,
+       %{
+         metas: [meta | metas],
+         id: meta.id,
+         user: %{profile_pic_url: meta.profile_pic_url, display_name: meta.display_name}
+       }}
     end
   end
 

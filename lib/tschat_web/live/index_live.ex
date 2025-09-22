@@ -16,7 +16,12 @@ defmodule TschatWeb.IndexLive do
 
     socket =
       if connected?(socket) do
-        TschatWeb.Presence.track_user(user.id, %{id: user.id, display_name: user.display_name})
+        TschatWeb.Presence.track_user(user.id, %{
+          id: user.id,
+          profile_pic_url: user.profile_pic_url,
+          display_name: user.display_name
+        })
+
         TschatWeb.Presence.subscribe()
         Endpoint.subscribe("room:lobby")
         stream(socket, :presences, TschatWeb.Presence.list_online_users())
@@ -41,6 +46,11 @@ defmodule TschatWeb.IndexLive do
                 id={dom_id}
                 class="p-1 rounded hover:bg-base-300"
               >
+                <div class="avatar">
+                  <div class="w-12 rounded-full">
+                    <img src={user.profile_pic_url} />
+                  </div>
+                </div>
                 {user.display_name}
               </li>
             </ul>
@@ -121,6 +131,7 @@ defmodule TschatWeb.IndexLive do
     params = %{
       message: message,
       user_display_name: socket.assigns.user.display_name,
+      profile_pic_url: socket.assigns.user.profile_pic_url,
       id: System.unique_integer([:positive])
     }
 
