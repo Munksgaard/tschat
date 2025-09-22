@@ -31,7 +31,7 @@ defmodule TschatWeb.IndexLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="container mx-auto my-8 p-6 bg-base-100 rounded-lg shadow-xl max-w-screen-lg">
+      <div class="container mx-auto p-6 bg-base-100 rounded-lg shadow-xl max-w-screen-lg">
         <div class="flex h-[70vh] border border-base-300 rounded-lg overflow-hidden">
           <div class="w-64 bg-base-200 p-4 border-r border-base-300 overflow-y-auto flex-shrink-0 hidden md:block">
             <h2 class="text-lg font-bold mb-4 text-base-content">Online Users</h2>
