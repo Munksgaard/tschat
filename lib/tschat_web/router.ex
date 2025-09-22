@@ -4,15 +4,16 @@ defmodule TschatWeb.Router do
   defp plug_auth(conn, _opts) do
     case conn.assigns.tailscale_user do
       %{"CapMap" => cap_map, "UserProfile" => user_profile} ->
-        user = %{
-          ip: conn.assigns.tailscale_ip,
-          cap: cap_map,
-          display_name: user_profile["DisplayName"],
-          id: user_profile["ID"],
-          login_name: user_profile["LoginName"],
-          profile_pic_url: user_profile["ProfilePicUrl"],
-          roles: user_profile["Roles"]
-        }
+        user =
+          %{
+            ip: conn.assigns.tailscale_ip,
+            cap: cap_map,
+            display_name: user_profile["DisplayName"],
+            id: user_profile["ID"],
+            login_name: user_profile["LoginName"],
+            profile_pic_url: user_profile["ProfilePicURL"],
+            roles: user_profile["Roles"]
+          }
 
         Plug.Conn.put_session(conn, :user, user)
 
