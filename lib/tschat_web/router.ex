@@ -2,7 +2,7 @@ defmodule TschatWeb.Router do
   use TschatWeb, :router
 
   defp plug_auth(conn, _opts) do
-    case conn.assigns.tailscale_user do
+    case conn.assigns[:tailscale_user] do
       %{"CapMap" => cap_map, "UserProfile" => user_profile} ->
         user =
           %{
